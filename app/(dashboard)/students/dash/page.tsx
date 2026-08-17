@@ -1,6 +1,6 @@
 import DashClient from "./DashClient";
 import { Suspense } from "react";
-import { getSession, clearSession } from "@/lib/session";
+import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { LOGIN_PATH } from "@/lib/paths";
 import { logoutAction } from "./dashActions";
@@ -38,7 +38,6 @@ async function DashData() {
 
   const stuRes = await fetchStudent(session.id);
   if (!stuRes.ok || !stuRes.data) {
-    await clearSession();
     redirect(LOGIN_PATH);
   }
   const language =

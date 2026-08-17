@@ -1,4 +1,4 @@
-import { getSession, clearSession } from '@/lib/session';
+import { getSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { LOGIN_PATH } from '@/lib/paths';
 import { fetchStudent, listSessions, type Dict } from '@/actions/service';
@@ -24,7 +24,6 @@ export default async function SessionsList() {
 
   const stuRes = await fetchStudent(studentId);
   if (!stuRes.ok || !stuRes.data) {
-    await clearSession();
     redirect(LOGIN_PATH);
   }
   const stu = (stuRes.data as Dict) ?? {};

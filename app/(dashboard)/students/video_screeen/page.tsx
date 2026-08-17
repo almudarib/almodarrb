@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getSession, clearSession } from '@/lib/session';
+import { getSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { LOGIN_PATH } from '@/lib/paths';
 import { fetchStudent } from '@/actions/service';
@@ -16,7 +16,6 @@ export default async function VideoScreeenPage({
   }
   const stuRes = await fetchStudent(session.id);
   if (!stuRes.ok || !stuRes.data) {
-    await clearSession();
     redirect(LOGIN_PATH);
   }
 

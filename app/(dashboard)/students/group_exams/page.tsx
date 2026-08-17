@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getSession, clearSession } from '@/lib/session';
+import { getSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { LOGIN_PATH } from '@/lib/paths';
 import {
@@ -44,7 +44,6 @@ export default async function GroupExamsPage({
 
   const stuRes = await fetchStudent(studentId);
   if (!stuRes.ok || !stuRes.data) {
-    await clearSession();
     redirect(LOGIN_PATH);
   }
   const stu = (stuRes.data as Dict | null) ?? null;
