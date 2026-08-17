@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers';
 import { getSession, clearSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import { LOGIN_PATH } from '@/lib/paths';
