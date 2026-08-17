@@ -16,7 +16,7 @@ export default async function VideoScreeenPage({
   }
   const stuRes = await fetchStudent(session.id);
   if (!stuRes.ok || !stuRes.data) {
-    redirect(LOGIN_PATH);
+    redirect('/api/clear-session');
   }
 
   const sp = await searchParams;

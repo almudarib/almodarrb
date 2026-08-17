@@ -67,7 +67,7 @@ async function QuizScreenContent({
 
   const stuRes = await fetchStudent(studentId);
   if (!stuRes.ok || !stuRes.data) {
-    redirect(LOGIN_PATH);
+    redirect('/api/clear-session');
   }
   const stu = (stuRes.data as Dict | null) ?? null;
   const showExams = Boolean(stu?.['show_exams']);

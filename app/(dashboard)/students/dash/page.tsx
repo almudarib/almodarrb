@@ -38,7 +38,7 @@ async function DashData() {
 
   const stuRes = await fetchStudent(session.id);
   if (!stuRes.ok || !stuRes.data) {
-    redirect(LOGIN_PATH);
+    redirect('/api/clear-session');
   }
   const language =
     (stuRes.ok ? ((stuRes.data as Dict | null)?.["language"] as string | undefined) : undefined) ??
