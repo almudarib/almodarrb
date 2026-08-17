@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getSession, clearSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { LOGIN_PATH } from "@/lib/paths";
+import { logoutAction } from "./dashActions";
 import {
   fetchStudent,
   countExams,
@@ -50,10 +51,5 @@ async function DashData() {
   const doneRes = await countStudentCompletedExams(session.id, language);
   if (doneRes.ok) doneExams = Math.min(doneRes.data, exams);
 
-  async function logout() {
-    "use server";
-    await clearSession();
-    redirect(LOGIN_PATH);
-  }
-  return <DashClient exams={exams} doneExams={doneExams} logoutAction={logout} />;
+  return <DashClient exams={exams} doneExams={doneExams} logoutAction={logoutAction} />;
 }
