@@ -197,7 +197,7 @@ export function LoginForm() {
     { icon: <Instagram />, color: "#e1306c", url: "https://www.instagram.com/almodarreb?igsh=MWVpOTkyMWM4a3ptaQ==" },
     { icon: <MusicNote />, color: "#000000", url: "https://www.tiktok.com/@almudarib.700?_r=1&_t=ZS-94YJzEyeWjl" },
     { icon: <Facebook />, color: "#1877f2", url: "https://www.facebook.com/share/1Dw7Pi43m5/" },
-    { icon: <WhatsApp />, color: "#25d366", url: "https://wa.me/963983352558" },
+    { icon: <WhatsApp />, color: "#25d366", url: "https://wa.me/963998869226" },
   ].map((social, index) => (
     <a
       key={index}
@@ -220,9 +220,7 @@ export function LoginForm() {
   ))}
 </Stack>
 
-  <Typography sx={{ color: "#ffc107", fontWeight: "bold", fontSize: "1.1rem" }}>
-    بإشراف المدرب والاستاذ (أبو تيم)
-  </Typography>
+
 </Box>
 
         </Stack>

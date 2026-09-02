@@ -12,9 +12,10 @@ import {
   Modal,
   Fade,
   Backdrop,
-  CircularProgress
+  CircularProgress,
+  IconButton
 } from '@mui/material';
-import { Timer, Star } from 'lucide-react';
+import { Timer, Star, Volume2 } from 'lucide-react';
 import ProtectionProvider from '../../../security/ProtectionProvider';
 
 type Question = {
@@ -100,7 +101,7 @@ export default function QuizClient({
   const ss = (left % 60).toString().padStart(2, '0');
 
   return (
-    <ProtectionProvider config={{ watermarkText: 'المدرب والاستاذ أبو تيم', watermarkWithTime: false }}>
+    <ProtectionProvider config={{ watermarkText: '', watermarkWithTime: false }}>
       <Container
         maxWidth="sm"
         sx={{
@@ -143,9 +144,12 @@ export default function QuizClient({
           }}
         >
           {/* نص السؤال - تقليل الهوامش */}
-          <Typography variant="subtitle1" fontWeight={800} sx={{ color: '#09203A', textAlign: 'center', mb: 0.5 }}>
-            {currentQuestion.question || '.'}
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="subtitle1" fontWeight={800} sx={{ color: '#09203A', textAlign: 'center', mb: 0.5, flex: 1 }}>
+              {currentQuestion.question || '.'}
+            </Typography>
+            <SpeechButton text={currentQuestion.question} label="قراءة السؤال صوتياً" />
+          </Box>
 
           {/* الصورة - تم تصغير الارتفاع لرفع الخيارات والزر */}
           {currentQuestion.image_url && (
@@ -254,25 +258,55 @@ function OptionButton({ letter, text, state, onClick, disabled }: any) {
   }[state as 'correct' | 'wrong' | 'neutral'];
 
   return (
-    <Button fullWidth onClick={onClick} disabled={disabled}
-      sx={{
-        justifyContent: 'space-between', p: 1.2, borderRadius: 3, border: '1.5px solid',
-        borderColor: styles.border, bgcolor: styles.bg, color: styles.text,
-        minHeight: 50, textTransform: 'none',
-        '&.Mui-disabled': { opacity: 1, color: styles.text, borderColor: styles.border }
-      }}
-    >
-      <Typography variant="body2" fontWeight={700} sx={{ textAlign: 'right', flex: 1, px: 1 }}>{text}</Typography>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        {(state === 'correct' || state === 'wrong') && (
-          <Box sx={{ width: 20, height: 20, borderRadius: '50%', bgcolor: state === 'correct' ? '#28a745' : '#dc3545', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 11 }}>
-            {state === 'correct' ? '✓' : '✗'}
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+      <Button fullWidth onClick={onClick} disabled={disabled}
+        sx={{
+          justifyContent: 'space-between', p: 1.2, borderRadius: 3, border: '1.5px solid',
+          borderColor: styles.border, bgcolor: styles.bg, color: styles.text,
+          minHeight: 50, textTransform: 'none',
+          '&.Mui-disabled': { opacity: 1, color: styles.text, borderColor: styles.border }
+        }}
+      >
+        <Typography variant="body2" fontWeight={700} sx={{ textAlign: 'right', flex: 1, px: 1 }}>{text}</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {(state === 'correct' || state === 'wrong') && (
+            <Box sx={{ width: 20, height: 20, borderRadius: '50%', bgcolor: state === 'correct' ? '#28a745' : '#dc3545', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 11 }}>
+              {state === 'correct' ? '✓' : '✗'}
+            </Box>
+          )}
+          <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: styles.iconBg, color: styles.iconText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 13 }}>
+            {letter}
           </Box>
-        )}
-        <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: styles.iconBg, color: styles.iconText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 13 }}>
-          {letter}
         </Box>
-      </Box>
-    </Button>
+      </Button>
+      <SpeechButton text={text} label={`قراءة الإجابة ${letter} صوتياً`} />
+    </Box>
+  );
+}
+
+function SpeechButton({ text, label }: { text: string; label: string }) {
+  function speak() {
+    if (!text.trim() || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = /[\u0600-\u06ff]/.test(text) ? 'ar-SA' : 'en-US';
+    window.speechSynthesis.speak(utterance);
+  }
+
+  return (
+    <IconButton
+      type="button"
+      size="small"
+      aria-label={label}
+      title={label}
+      onClick={(event) => {
+        event.stopPropagation();
+        speak();
+      }}
+      disabled={!text.trim()}
+      sx={{ color: '#09203A', p: 0.5, '&.Mui-disabled': { color: '#cbd5e1' } }}
+    >
+      <Volume2 size={18} />
+    </IconButton>
   );
 }
