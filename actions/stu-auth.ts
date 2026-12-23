@@ -10,7 +10,15 @@ import {
   type Dict,
 } from '@/actions/service';
 import { logStudentLogin } from '@/actions/logs';
+import {
+  DEVICE_COOKIE,
+  STUDENT_SESSION_MAX_AGE,
+  deviceCookieOptions,
+  newDeviceId,
+  readDeviceId,
+} from '@/lib/device';
 import { setSession } from '@/lib/session';
+import { cookies } from 'next/headers';
 
 export type StudentLoginRecord = {
   id: number;
@@ -18,20 +26,15 @@ export type StudentLoginRecord = {
 
 export async function loginStudentByNationalId(input: {
   national_id: string;
-  device_fingerprint: string;
 }): Promise<
   | { ok: true; student: StudentLoginRecord }
   | { ok: false; error: string }
 > {
   try {
     const nationalId = String(input?.national_id ?? '').trim();
-    const fingerprint = String(input?.device_fingerprint ?? '').trim();
 
     if (!/^\d{10,20}$/.test(nationalId)) {
       return { ok: false, error: 'يرجى إدخال رقم هوية صالح (10-20 رقمًا)' };
-    }
-    if (!fingerprint) {
-      return { ok: false, error: 'تعذر تحديد بصمة الجهاز' };
     }
 
     const lookup = await findStudentByNationalId(nationalId);
@@ -41,6 +44,10 @@ export async function loginStudentByNationalId(input: {
       return { ok: false, error: 'الطالب غير موجود أو غير فعّال' };
     }
     const studentId = student['id'] as number;
+
+    const jar = await cookies();
+    const fingerprint = readDeviceId(jar) ?? newDeviceId();
+    jar.set(DEVICE_COOKIE, fingerprint, deviceCookieOptions);
 
     const verify = await verifyOrRegisterDevice(studentId, fingerprint);
     if (!verify.ok) return { ok: false, error: verify.error };
@@ -75,7 +82,7 @@ export async function loginStudentByNationalId(input: {
     } catch {}
 
     try {
-      await setSession({ id: studentId, name, role: 'student', maxAgeSec: 365 * 24 * 60 * 60 * 10 });
+      await setSession({ id: studentId, name, role: 'student', maxAgeSec: STUDENT_SESSION_MAX_AGE });
     } catch {}
 
     return { ok: true, student: { id: studentId } };

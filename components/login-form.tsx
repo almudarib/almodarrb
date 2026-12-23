@@ -19,48 +19,6 @@ import {
 } from "@mui/material";
 import { Instagram, Facebook, WhatsApp, MusicNote } from "@mui/icons-material";
 
-async function sha256Hex(input: string): Promise<string> {
-  const enc = new TextEncoder().encode(input);
-  const hash = await crypto.subtle.digest("SHA-256", enc);
-  const bytes = Array.from(new Uint8Array(hash));
-  return bytes.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function getOrCreateDeviceFingerprint(): Promise<string> {
-  try {
-    const key = "almodereb_device_fp";
-    const existing = getCookie(key);
-    if (existing) return existing;
-    const seedParts = [
-      navigator.userAgent || "",
-      navigator.language || "",
-      String(screen?.width || ""),
-      String(screen?.height || ""),
-      String(new Date().getTimezoneOffset()),
-      String(Math.random()),
-      String(performance?.now() || ""),
-    ].join("|");
-    const fp = await sha256Hex(seedParts);
-    setCookie(key, fp, 365 * 10); // 10 سنوات
-    return fp;
-  } catch {
-    return "anon";
-  }
-}
-
-function getCookie(name: string): string | null {
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) return parts.pop()?.split(';').shift() || null;
-  return null;
-}
-
-function setCookie(name: string, value: string, days: number) {
-  const expires = new Date();
-  expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
-  document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/;SameSite=Lax`;
-}
-
 function formatErrorMessage(e: unknown): string {
   if (e instanceof Error) return e.message;
   try {
@@ -86,10 +44,8 @@ export function LoginForm() {
         setLoading(false);
         return;
       }
-      const fingerprint = await getOrCreateDeviceFingerprint();
       const res = await loginStudentByNationalId({
         national_id: ni,
-        device_fingerprint: fingerprint,
       });
       if (!res.ok) {
         setError(res.error ?? "تعذر تسجيل الدخول");
